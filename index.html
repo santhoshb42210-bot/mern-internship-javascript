@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mini Calculator</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-slate-950 flex items-center justify-center p-4">
+
+    <!-- Calculator Container -->
+    <div class="w-full max-w-sm bg-slate-800 p-6 rounded-2xl shadow-2xl">
+
+        <h1 class="text-2xl font-bold text-white text-center mb-6">
+            Mini Calculator
+        </h1>
+
+        <!-- Display -->
+        <div class="mb-4">
+            <input
+                type="text"
+                id="display"
+                value="0"
+                readonly
+                class="w-full p-5 text-3xl text-right text-white bg-slate-950 rounded-xl outline-none"
+            >
+
+            <p id="error" class="text-red-400 text-sm mt-2 min-h-5"></p>
+        </div>
+
+        <!-- Buttons -->
+        <div class="grid grid-cols-4 gap-3">
+
+            <button onclick="clearDisplay()" class="btn bg-red-500">C</button>
+            <button onclick="deleteLast()" class="btn bg-slate-600">DEL</button>
+            <button onclick="addOperator('%')" class="btn bg-slate-600">%</button>
+            <button onclick="addOperator('/')" class="btn bg-orange-500">÷</button>
+
+            <button onclick="addNumber('7')" class="btn">7</button>
+            <button onclick="addNumber('8')" class="btn">8</button>
+            <button onclick="addNumber('9')" class="btn">9</button>
+            <button onclick="addOperator('*')" class="btn bg-orange-500">×</button>
+
+            <button onclick="addNumber('4')" class="btn">4</button>
+            <button onclick="addNumber('5')" class="btn">5</button>
+            <button onclick="addNumber('6')" class="btn">6</button>
+            <button onclick="addOperator('-')" class="btn bg-orange-500">−</button>
+
+            <button onclick="addNumber('1')" class="btn">1</button>
+            <button onclick="addNumber('2')" class="btn">2</button>
+            <button onclick="addNumber('3')" class="btn">3</button>
+            <button onclick="addOperator('+')" class="btn bg-orange-500">+</button>
+
+            <button onclick="addNumber('0')" class="btn col-span-2">0</button>
+            <button onclick="addNumber('.')" class="btn">.</button>
+            <button onclick="calculate()" class="btn bg-green-500">=</button>
+
+        </div>
+    </div>
+
+    <!-- Custom CSS -->
+    <style>
+        .btn {
+            background-color: #000000;
+            color: white;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: bold;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            filter: brightness(1.3);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+
+    <!-- JavaScript -->
+    <script>
+
+        // Get HTML elements
+        const display = document.getElementById("display");
+        const error = document.getElementById("error");
+
+        let firstNumber = "";
+        let operator = "";
+        let resetDisplay = false;
+
+        // Add numbers
+        function addNumber(number) {
+
+            error.textContent = "";
+
+            if (resetDisplay) {
+                display.value = "0";
+                resetDisplay = false;
+            }
+
+            if (number === "." && display.value.includes(".")) {
+                return;
+            }
+
+            if (display.value === "0" && number !== ".") {
+                display.value = number;
+            } else {
+                display.value += number;
+            }
+        }
+
+        // Add operators
+        function addOperator(op) {
+
+            if (operator && !resetDisplay) {
+                calculate();
+
+                if (error.textContent) return;
+            }
+
+            firstNumber = display.value;
+            operator = op;
+            resetDisplay = true;
+            error.textContent = "";
+        }
+
+        // Perform calculation
+        function calculate() {
+
+            if (!operator || resetDisplay) {
+                error.textContent = "Please enter the second number!";
+                return;
+            }
+
+            let secondNumber = display.value;
+
+            let num1 = Number(firstNumber);
+            let num2 = Number(secondNumber);
+
+            let result;
+
+            switch (operator) {
+
+                case "+":
+                    result = num1 + num2;
+                    break;
+
+                case "-":
+                    result = num1 - num2;
+                    break;
+
+                case "*":
+                    result = num1 * num2;
+                    break;
+
+                case "/":
+
+                    if (num2 === 0) {
+                        error.textContent = "Cannot divide by zero!";
+                        return;
+                    }
+
+                    result = num1 / num2;
+                    break;
+
+                case "%":
+                    result = num1 % num2;
+                    break;
+
+                default:
+                    error.textContent = "Invalid operator!";
+                    return;
+            }
+
+            if (!Number.isFinite(result)) {
+                error.textContent = "Invalid calculation!";
+                return;
+            }
+
+            display.value = String(Number(result.toPrecision(12)));
+
+            firstNumber = "";
+            operator = "";
+            resetDisplay = true;
+            error.textContent = "";
+        }
+
+        // Clear everything
+        function clearDisplay() {
+
+            display.value = "0";
+            firstNumber = "";
+            operator = "";
+            resetDisplay = false;
+            error.textContent = "";
+        }
+
+        // Delete last digit
+        function deleteLast() {
+
+            error.textContent = "";
+
+            if (resetDisplay) {
+                display.value = "0";
+                resetDisplay = false;
+                return;
+            }
+
+            display.value = display.value.slice(0, -1) || "0";
+        }
+
+    </script>
+
+</body>
+</html>
